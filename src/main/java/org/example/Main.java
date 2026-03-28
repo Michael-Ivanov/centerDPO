@@ -1,5 +1,6 @@
 package org.example;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -13,6 +14,8 @@ public class Main {
     static Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
+        importData();
+
         int choice;
         do {
             System.out.println("\n=== Меню centerDPO ===");
@@ -39,6 +42,7 @@ public class Main {
                     break;
                 case 0:
                     System.out.println("Выход...");
+                    exportData();
                     break;
                 default:
                     System.out.println("Неверный выбор!");
@@ -126,5 +130,33 @@ public class Main {
         Course course = new Course(name, null, null, hours);
         courses.add(course);
         System.out.println("Курс добавлен: " + course);
+    }
+
+    static void importData() {
+        try {
+            ArrayList<String> data;
+
+            data = FileInputOutput.textFileRead("students.txt");
+            FileInputOutput.studentsImport(data, students);
+            System.out.println("Загружено студентов: " + students.size());
+
+            data = FileInputOutput.textFileRead("teachers.txt");
+            FileInputOutput.teachersImport(data, teachers);
+            System.out.println("Загружено преподавателей: " + teachers.size());
+
+            data = FileInputOutput.textFileRead("programs.txt");
+            FileInputOutput.programsImport(data, programs);
+            System.out.println("Загружено программ: " + programs.size());
+
+        } catch (IOException e) {
+            System.out.println("Файлы данных не найдены, начинаем с пустых списков.");
+        }
+    }
+
+    static void exportData() {
+        FileInputOutput.textFileWrite("students.txt", FileInputOutput.studentsExport(students));
+        FileInputOutput.textFileWrite("teachers.txt", FileInputOutput.teachersExport(teachers));
+        FileInputOutput.textFileWrite("programs.txt", FileInputOutput.programsExport(programs));
+        System.out.println("Данные сохранены.");
     }
 }
