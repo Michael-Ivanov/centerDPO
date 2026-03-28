@@ -127,7 +127,33 @@ public class Main {
         System.out.print("Часы: ");
         int hours = Integer.parseInt(scanner.nextLine());
 
-        Course course = new Course(name, null, null, hours);
+        Teacher teacher = null;
+        if (!teachers.isEmpty()) {
+            System.out.println("Выберите преподавателя:");
+            for (int i = 0; i < teachers.size(); i++) {
+                System.out.println((i + 1) + ". " + teachers.get(i));
+            }
+            System.out.print("Номер (0 — без преподавателя): ");
+            int tChoice = Integer.parseInt(scanner.nextLine());
+            if (tChoice > 0 && tChoice <= teachers.size()) {
+                teacher = teachers.get(tChoice - 1);
+            }
+        }
+
+        Program program = null;
+        if (!programs.isEmpty()) {
+            System.out.println("Выберите программу:");
+            for (int i = 0; i < programs.size(); i++) {
+                System.out.println((i + 1) + ". " + programs.get(i));
+            }
+            System.out.print("Номер (0 — без программы): ");
+            int pChoice = Integer.parseInt(scanner.nextLine());
+            if (pChoice > 0 && pChoice <= programs.size()) {
+                program = programs.get(pChoice - 1);
+            }
+        }
+
+        Course course = new Course(name, teacher, program, hours);
         courses.add(course);
         System.out.println("Курс добавлен: " + course);
     }

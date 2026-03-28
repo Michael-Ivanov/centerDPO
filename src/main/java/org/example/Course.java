@@ -27,6 +27,7 @@ public class Course {
 
     @Override
     public String toString() {
-        return name + " (" + hours + " ч.) — " + teacher.getFullName();
+        String teacherName = (teacher != null) ? teacher.getFullName() : "не назначен";
+        return name + " (" + hours + " ч.) — " + teacherName;
     }
 }
