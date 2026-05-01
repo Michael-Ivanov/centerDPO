@@ -113,6 +113,6 @@ INSERT INTO courses (name, hours, teacher_id, program_id) VALUES
 -- Вставка тестовых данных: пользователи системы ( пароли SHA-256 )
 INSERT INTO users (login, password, role) VALUES
     ('admin', '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918', 'admin'),
-    ('center_admin', '04f8996da763b7a969b1028ee3007569eaf3a635486ddab211d512c85b9df8fb', 'center_admin'),
-    ('user', 'a665a45920422f09d92121159094825a3f3a9ba8e2aabb4e1e28e84a3c0fde5c', 'user'),
-    ('guest', 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 'guest');
+    ('center_admin', 'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3', 'center_admin'),
+    ('user', '04f8996da763b7a969b1028ee3007569eaf3a635486ddab211d512c85b9df8fb', 'user'),
+    ('guest', '84983c60f7daadc1cb8698621f802c0d9f9a3c3c295c810748fb048115c186ec', 'guest');

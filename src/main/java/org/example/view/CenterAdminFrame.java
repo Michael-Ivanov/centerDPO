@@ -4,10 +4,12 @@ import org.example.dao.StudentDAO;
 import org.example.dao.TeacherDAO;
 import org.example.dao.ProgramDAO;
 import org.example.dao.CourseDAO;
+import org.example.dao.UserDAO;
 import org.example.model.Student;
 import org.example.model.Teacher;
 import org.example.model.Program;
 import org.example.model.Course;
+import org.example.model.User;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -104,6 +106,23 @@ public class CenterAdminFrame extends JFrame {
         mainPanel.add(buttonPanel, BorderLayout.SOUTH);
 
         add(mainPanel);
+
+        buttonAddStudent.addActionListener(e -> addStudent());
+        buttonEditStudent.addActionListener(e -> editStudent());
+        buttonDeleteStudent.addActionListener(e -> deleteStudent());
+        buttonAddTeacher.addActionListener(e -> addTeacher());
+        buttonEditTeacher.addActionListener(e -> editTeacher());
+        buttonDeleteTeacher.addActionListener(e -> deleteTeacher());
+        buttonAddProgram.addActionListener(e -> addProgram());
+        buttonEditProgram.addActionListener(e -> editProgram());
+        buttonDeleteProgram.addActionListener(e -> deleteProgram());
+        buttonAddCourse.addActionListener(e -> addCourse());
+        buttonEditCourse.addActionListener(e -> editCourse());
+        buttonDeleteCourse.addActionListener(e -> deleteCourse());
+        buttonBack.addActionListener(e -> {
+            dispose();
+            new LoginFrame().setVisible(true);
+        });
     }
 
     private JPanel createStudentPanel() {
@@ -235,13 +254,14 @@ public class CenterAdminFrame extends JFrame {
         try {
             CourseDAO dao = new CourseDAO();
             List<Course> list = dao.findAll();
-            String[] cols = {"ID", "Название", "Часы"};
-            Object[][] data = new Object[list.size()][3];
+            String[] cols = {"ID", "Название", "Часы", "Преподаватель"};
+            Object[][] data = new Object[list.size()][4];
             for (int i = 0; i < list.size(); i++) {
                 Course c = list.get(i);
                 data[i][0] = c.getId();
                 data[i][1] = c.getName();
                 data[i][2] = c.getHours();
+                data[i][3] = c.getTeacher() != null && c.getTeacher().getId() > 0 ? c.getTeacher().getLastName() + " " + c.getTeacher().getFirstName() : "-";
             }
             coursesTable.setModel(new DefaultTableModel(data, cols));
         } catch (SQLException e) {
@@ -251,5 +271,239 @@ public class CenterAdminFrame extends JFrame {
 
     private void showError(String message) {
         JOptionPane.showMessageDialog(this, message, "Ошибка", JOptionPane.ERROR_MESSAGE);
+    }
+
+    private void addStudent() {
+        JTextField lastName = new JTextField();
+        JTextField firstName = new JTextField();
+        JTextField middleName = new JTextField();
+        JTextField group = new JTextField();
+        JTextField phone = new JTextField();
+        JTextField email = new JTextField();
+        JTextField studentId = new JTextField();
+        JComboBox<String> genderCombo = new JComboBox<>(new String[]{"М", "Ж"});
+
+        JPanel p = new JPanel(new GridLayout(8, 2, 5, 5));
+        p.add(new JLabel("Фамилия:")); p.add(lastName);
+        p.add(new JLabel("Имя:")); p.add(firstName);
+        p.add(new JLabel("Отчество:")); p.add(middleName);
+        p.add(new JLabel("Группа:")); p.add(group);
+        p.add(new JLabel("Телефон:")); p.add(phone);
+        p.add(new JLabel("Email:")); p.add(email);
+        p.add(new JLabel("№ студенческого:")); p.add(studentId);
+        p.add(new JLabel("Пол:")); p.add(genderCombo);
+
+        int result = JOptionPane.showConfirmDialog(this, p, "Добавить студента", JOptionPane.OK_CANCEL_OPTION);
+        if (result == JOptionPane.OK_OPTION) {
+            try {
+                Student s = new Student(lastName.getText(), firstName.getText(), middleName.getText(),
+                    java.time.LocalDate.of(2000, 1, 1), (String) genderCombo.getSelectedItem(), phone.getText(), email.getText(),
+                    studentId.getText(), group.getText(), null);
+                new StudentDAO().insert(s);
+                loadStudents();
+                JOptionPane.showMessageDialog(this, "Студент добавлен!");
+            } catch (Exception e) {
+                showError(e.getMessage());
+            }
+        }
+    }
+
+    private void editStudent() {
+        int row = studentsTable.getSelectedRow();
+        if (row < 0) { showError("Выберите студента!"); return; }
+        JOptionPane.showMessageDialog(this, "Редактирование пока недоступно");
+    }
+
+    private void deleteStudent() {
+        int row = studentsTable.getSelectedRow();
+        if (row < 0) { showError("Выберите студента!"); return; }
+        int id = (int) studentsTable.getValueAt(row, 0);
+        if (JOptionPane.showConfirmDialog(this, "Удалить?", "Подтверждение", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+            try {
+                new StudentDAO().delete(id);
+                loadStudents();
+            } catch (Exception e) { showError(e.getMessage()); }
+        }
+    }
+
+    private void addTeacher() {
+        JTextField lastName = new JTextField();
+        JTextField firstName = new JTextField();
+        JTextField middleName = new JTextField();
+        JTextField position = new JTextField();
+        JTextField phone = new JTextField();
+        JTextField email = new JTextField();
+        JTextField teacherId = new JTextField();
+        JComboBox<String> genderCombo = new JComboBox<>(new String[]{"М", "Ж"});
+
+        JPanel p = new JPanel(new GridLayout(8, 2, 5, 5));
+        p.add(new JLabel("Фамилия:")); p.add(lastName);
+        p.add(new JLabel("Имя:")); p.add(firstName);
+        p.add(new JLabel("Отчество:")); p.add(middleName);
+        p.add(new JLabel("Должность:")); p.add(position);
+        p.add(new JLabel("Телефон:")); p.add(phone);
+        p.add(new JLabel("Email:")); p.add(email);
+        p.add(new JLabel("Табельный №:")); p.add(teacherId);
+        p.add(new JLabel("Пол:")); p.add(genderCombo);
+
+        int result = JOptionPane.showConfirmDialog(this, p, "Добавить преподавателя", JOptionPane.OK_CANCEL_OPTION);
+        if (result == JOptionPane.OK_OPTION) {
+            try {
+                Teacher t = new Teacher(lastName.getText(), firstName.getText(), middleName.getText(),
+                    java.time.LocalDate.of(1980, 1, 1), (String) genderCombo.getSelectedItem(), phone.getText(), email.getText(),
+                    teacherId.getText(), position.getText());
+                new TeacherDAO().insert(t);
+                loadTeachers();
+                JOptionPane.showMessageDialog(this, "Преподаватель добавлен!");
+            } catch (Exception e) {
+                showError(e.getMessage());
+            }
+        }
+    }
+
+    private void editTeacher() {
+        int row = teachersTable.getSelectedRow();
+        if (row < 0) { showError("Выберите преподавателя!"); return; }
+        JOptionPane.showMessageDialog(this, "Редактирование пока недоступно");
+    }
+
+    private void deleteTeacher() {
+        int row = teachersTable.getSelectedRow();
+        if (row < 0) { showError("Выберите преподавателя!"); return; }
+        int id = (int) teachersTable.getValueAt(row, 0);
+        String teacherName = teachersTable.getValueAt(row, 1) + " " + teachersTable.getValueAt(row, 2);
+        
+        try {
+            CourseDAO courseDAO = new CourseDAO();
+            List<Course> courses = courseDAO.findByTeacherId(id);
+            if (!courses.isEmpty()) {
+                StringBuilder sb = new StringBuilder("На этого преподавателя назначены курсы:\n");
+                for (Course c : courses) {
+                    sb.append("- ").append(c.getName()).append("\n");
+                }
+                sb.append("Сначала удалите эти курсы.");
+                showError(sb.toString());
+                return;
+            }
+        } catch (SQLException e) {
+            showError(e.getMessage());
+            return;
+        }
+        
+        if (JOptionPane.showConfirmDialog(this, "Удалить преподавателя " + teacherName + "?", "Подтверждение", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+            try {
+                new TeacherDAO().delete(id);
+                loadTeachers();
+                JOptionPane.showMessageDialog(this, "Преподаватель удалён!");
+            } catch (Exception e) { showError(e.getMessage()); }
+        }
+    }
+
+    private void addProgram() {
+        JTextField code = new JTextField();
+        JTextField name = new JTextField();
+        JTextField description = new JTextField();
+        JTextField duration = new JTextField();
+
+        JPanel p = new JPanel(new GridLayout(4, 2, 5, 5));
+        p.add(new JLabel("Код:")); p.add(code);
+        p.add(new JLabel("Название:")); p.add(name);
+        p.add(new JLabel("Описание:")); p.add(description);
+        p.add(new JLabel("Длительность (мес.):")); p.add(duration);
+
+        int result = JOptionPane.showConfirmDialog(this, p, "Добавить программу", JOptionPane.OK_CANCEL_OPTION);
+        if (result == JOptionPane.OK_OPTION) {
+            try {
+                Program pr = new Program(code.getText(), name.getText(), description.getText(), Integer.parseInt(duration.getText()));
+                new ProgramDAO().insert(pr);
+                loadPrograms();
+                JOptionPane.showMessageDialog(this, "Программа добавлена!");
+            } catch (Exception e) {
+                showError(e.getMessage());
+            }
+        }
+    }
+
+    private void editProgram() {
+        int row = programsTable.getSelectedRow();
+        if (row < 0) { showError("Выберите программу!"); return; }
+        JOptionPane.showMessageDialog(this, "Редактирование пока недоступно");
+    }
+
+    private void deleteProgram() {
+        int row = programsTable.getSelectedRow();
+        if (row < 0) { showError("Выберите программу!"); return; }
+        int id = (int) programsTable.getValueAt(row, 0);
+        
+        try {
+            CourseDAO courseDAO = new CourseDAO();
+            List<Course> courses = courseDAO.findByProgramId(id);
+            if (!courses.isEmpty()) {
+                StringBuilder sb = new StringBuilder("К этой программе привязаны курсы:\n");
+                for (Course c : courses) {
+                    sb.append("- ").append(c.getName()).append("\n");
+                }
+                sb.append("Сначала удалите эти курсы.");
+                showError(sb.toString());
+                return;
+            }
+        } catch (SQLException e) {
+            showError(e.getMessage());
+            return;
+        }
+        
+        if (JOptionPane.showConfirmDialog(this, "Удалить программу?", "Подтверждение", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+            try {
+                new ProgramDAO().delete(id);
+                loadPrograms();
+                JOptionPane.showMessageDialog(this, "Программа удалена!");
+            } catch (Exception e) {
+                if (e.getMessage().contains("foreign key constraint")) {
+                    showError("Нельзя удалить: программа используется курсами. Сначала удалите курсы.");
+                } else {
+                    showError(e.getMessage());
+                }
+            }
+        }
+    }
+
+    private void addCourse() {
+        JTextField name = new JTextField();
+        JTextField hours = new JTextField();
+
+        JPanel p = new JPanel(new GridLayout(2, 2, 5, 5));
+        p.add(new JLabel("Название:")); p.add(name);
+        p.add(new JLabel("Часы:")); p.add(hours);
+
+        int result = JOptionPane.showConfirmDialog(this, p, "Добавить курс", JOptionPane.OK_CANCEL_OPTION);
+        if (result == JOptionPane.OK_OPTION) {
+            try {
+                Course c = new Course(name.getText(), null, null, Integer.parseInt(hours.getText()));
+                new CourseDAO().insert(c);
+                loadCourses();
+                JOptionPane.showMessageDialog(this, "Курс добавлен!");
+            } catch (Exception e) {
+                showError(e.getMessage());
+            }
+        }
+    }
+
+    private void editCourse() {
+        int row = coursesTable.getSelectedRow();
+        if (row < 0) { showError("Выберите курс!"); return; }
+        JOptionPane.showMessageDialog(this, "Редактирование пока недоступно");
+    }
+
+    private void deleteCourse() {
+        int row = coursesTable.getSelectedRow();
+        if (row < 0) { showError("Выберите курс!"); return; }
+        int id = (int) coursesTable.getValueAt(row, 0);
+        if (JOptionPane.showConfirmDialog(this, "Удалить?", "Подтверждение", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+            try {
+                new CourseDAO().delete(id);
+                loadCourses();
+                JOptionPane.showMessageDialog(this, "Курс удалён!");
+            } catch (Exception e) { showError(e.getMessage()); }
+        }
     }
 }

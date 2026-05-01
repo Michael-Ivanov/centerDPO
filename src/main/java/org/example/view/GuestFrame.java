@@ -54,13 +54,14 @@ public class GuestFrame extends JFrame {
         try {
             CourseDAO dao = new CourseDAO();
             List<Course> list = dao.findAll();
-            String[] cols = {"ID", "Название", "Часы"};
-            Object[][] data = new Object[list.size()][3];
+            String[] cols = {"ID", "Название", "Часы", "Преподаватель"};
+            Object[][] data = new Object[list.size()][4];
             for (int i = 0; i < list.size(); i++) {
                 Course c = list.get(i);
                 data[i][0] = c.getId();
                 data[i][1] = c.getName();
                 data[i][2] = c.getHours();
+                data[i][3] = c.getTeacher() != null && c.getTeacher().getId() > 0 ? c.getTeacher().getLastName() + " " + c.getTeacher().getFirstName() : "-";
             }
             coursesTable.setModel(new DefaultTableModel(data, cols));
         } catch (SQLException e) {

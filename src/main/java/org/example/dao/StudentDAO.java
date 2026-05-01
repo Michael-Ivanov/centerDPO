@@ -1,7 +1,6 @@
 package org.example.dao;
 
 import org.example.model.Student;
-import org.example.util.PasswordUtil;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -73,9 +72,9 @@ public class StudentDAO {
         return students;
     }
 
-    public int insert(Student student) throws SQLException {
-        String sql = "INSERT INTO students (last_name, first_name, middle_name, birth_date, gender, phone, email, student_id, group, program_id) " +
-                  "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id";
+public int insert(Student student) throws SQLException {
+        String sql = "INSERT INTO students (last_name, first_name, middle_name, birth_date, gender, phone, email, student_id, \"group\") " +
+                  "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
