@@ -1,5 +1,7 @@
 package org.example.dao;
 
+import org.example.model.User;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
