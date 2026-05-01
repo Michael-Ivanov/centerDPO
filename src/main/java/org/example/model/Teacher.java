@@ -3,6 +3,7 @@ package org.example.model;
 import java.time.LocalDate;
 
 public class Teacher extends Person {
+    private int id;
     private String teacherId;
     private String position;
 
@@ -13,6 +14,9 @@ public class Teacher extends Person {
         this.teacherId = teacherId;
         this.position = position;
     }
+
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
     public String getTeacherId() { return teacherId; }
     public void setTeacherId(String teacherId) { this.teacherId = teacherId; }
