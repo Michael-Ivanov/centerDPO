@@ -470,21 +470,50 @@ public class CenterAdminFrame extends JFrame {
     private void addCourse() {
         JTextField name = new JTextField();
         JTextField hours = new JTextField();
+        
+        try {
+            TeacherDAO teacherDAO = new TeacherDAO();
+            List<Teacher> teachers = teacherDAO.findAll();
+            String[] teacherNames = new String[teachers.size() + 1];
+            teacherNames[0] = "-";
+            for (int i = 0; i < teachers.size(); i++) {
+                teacherNames[i + 1] = teachers.get(i).getLastName() + " " + teachers.get(i).getFirstName();
+            }
+            JComboBox<String> teacherCombo = new JComboBox<>(teacherNames);
+            
+            ProgramDAO programDAO = new ProgramDAO();
+            List<Program> programs = programDAO.findAll();
+            String[] programNames = new String[programs.size() + 1];
+            programNames[0] = "-";
+            for (int i = 0; i < programs.size(); i++) {
+                programNames[i + 1] = programs.get(i).getCode() + " - " + programs.get(i).getName();
+            }
+            JComboBox<String> programCombo = new JComboBox<>(programNames);
 
-        JPanel p = new JPanel(new GridLayout(2, 2, 5, 5));
-        p.add(new JLabel("Название:")); p.add(name);
-        p.add(new JLabel("Часы:")); p.add(hours);
+            JPanel p = new JPanel(new GridLayout(4, 2, 5, 5));
+            p.add(new JLabel("Название:")); p.add(name);
+            p.add(new JLabel("Часы:")); p.add(hours);
+            p.add(new JLabel("Преподаватель:")); p.add(teacherCombo);
+            p.add(new JLabel("Программа:")); p.add(programCombo);
 
-        int result = JOptionPane.showConfirmDialog(this, p, "Добавить курс", JOptionPane.OK_CANCEL_OPTION);
-        if (result == JOptionPane.OK_OPTION) {
-            try {
+            int result = JOptionPane.showConfirmDialog(this, p, "Добавить курс", JOptionPane.OK_CANCEL_OPTION);
+            if (result == JOptionPane.OK_OPTION) {
+                int teacherIdx = teacherCombo.getSelectedIndex() - 1;
+                int programIdx = programCombo.getSelectedIndex() - 1;
+                
                 Course c = new Course(name.getText(), null, null, Integer.parseInt(hours.getText()));
+                if (teacherIdx >= 0) {
+                    c.setTeacher(teachers.get(teacherIdx));
+                }
+                if (programIdx >= 0) {
+                    c.setProgram(programs.get(programIdx));
+                }
                 new CourseDAO().insert(c);
                 loadCourses();
                 JOptionPane.showMessageDialog(this, "Курс добавлен!");
-            } catch (Exception e) {
-                showError(e.getMessage());
             }
+        } catch (Exception e) {
+            showError(e.getMessage());
         }
     }
 

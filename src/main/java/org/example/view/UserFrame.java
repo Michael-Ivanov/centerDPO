@@ -48,6 +48,12 @@ public class UserFrame extends JFrame {
         mainPanel.add(buttonPanel, BorderLayout.SOUTH);
 
         add(mainPanel);
+
+        buttonBack.addActionListener(e -> {
+            dispose();
+            new LoginFrame().setVisible(true);
+        });
+        buttonRefresh.addActionListener(e -> loadStudents());
     }
 
     private void loadStudents() {
