@@ -1,8 +1,12 @@
-package org.example;
+package org.example.util;
 
 import java.io.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
+
+import org.example.model.Student;
+import org.example.model.Teacher;
+import org.example.model.Program;
 
 public class FileInputOutput {
 

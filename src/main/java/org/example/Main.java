@@ -6,6 +6,12 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
+import org.example.model.Student;
+import org.example.model.Teacher;
+import org.example.model.Program;
+import org.example.model.Course;
+import org.example.util.FileInputOutput;
+
 public class Main {
     static ArrayList<Student> students = new ArrayList<>();
     static ArrayList<Teacher> teachers = new ArrayList<>();
