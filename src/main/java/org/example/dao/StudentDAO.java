@@ -57,7 +57,7 @@ public class StudentDAO {
 
     public List<Student> findByGroup(String group) throws SQLException {
         List<Student> students = new ArrayList<>();
-        String sql = "SELECT * FROM students WHERE group = ? ORDER BY last_name, first_name";
+        String sql = "SELECT * FROM students WHERE \"group\" = ? ORDER BY last_name, first_name";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -100,7 +100,7 @@ public int insert(Student student) throws SQLException {
 
     public boolean update(Student student) throws SQLException {
         String sql = "UPDATE students SET last_name = ?, first_name = ?, middle_name = ?, " +
-                  "birth_date = ?, gender = ?, phone = ?, email = ?, group = ?, program_id = ? " +
+                  "birth_date = ?, gender = ?, phone = ?, email = ?, \"group\" = ?, program_id = ? " +
                   "WHERE id = ?";
 
         try (Connection conn = DBConnection.getConnection();

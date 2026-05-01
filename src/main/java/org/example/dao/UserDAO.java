@@ -1,5 +1,6 @@
 package org.example.dao;
 
+import org.example.model.Role;
 import org.example.model.User;
 
 import java.sql.*;
@@ -10,7 +11,7 @@ public class UserDAO {
 
     public List<User> findAll() throws SQLException {
         List<User> users = new ArrayList<>();
-        String sql = "SELECT * FROM users ORDER BY login";
+        String sql = "SELECT u.*, r.name, r.description FROM users u JOIN roles r ON u.role_id = r.id ORDER BY u.login";
 
         try (Connection conn = DBConnection.getConnection();
              Statement stmt = conn.createStatement();
@@ -24,7 +25,7 @@ public class UserDAO {
     }
 
     public User findById(int id) throws SQLException {
-        String sql = "SELECT * FROM users WHERE id = ?";
+        String sql = "SELECT u.*, r.name, r.description FROM users u JOIN roles r ON u.role_id = r.id WHERE u.id = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -40,7 +41,7 @@ public class UserDAO {
     }
 
     public User findByLogin(String login) throws SQLException {
-        String sql = "SELECT * FROM users WHERE login = ?";
+        String sql = "SELECT u.*, r.name, r.description FROM users u JOIN roles r ON u.role_id = r.id WHERE u.login = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -56,14 +57,14 @@ public class UserDAO {
     }
 
     public int insert(User user) throws SQLException {
-        String sql = "INSERT INTO users (login, password, role) VALUES (?, ?, ?) RETURNING id";
+        String sql = "INSERT INTO users (login, password, role_id) VALUES (?, ?, ?) RETURNING id";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, user.getLogin());
             pstmt.setString(2, user.getPassword());
-            pstmt.setString(3, user.getRole());
+            pstmt.setInt(3, user.getRole().getId());
 
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
@@ -75,14 +76,14 @@ public class UserDAO {
     }
 
     public boolean update(User user) throws SQLException {
-        String sql = "UPDATE users SET login = ?, password = ?, role = ? WHERE id = ?";
+        String sql = "UPDATE users SET login = ?, password = ?, role_id = ? WHERE id = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setString(1, user.getLogin());
             pstmt.setString(2, user.getPassword());
-            pstmt.setString(3, user.getRole());
+            pstmt.setInt(3, user.getRole().getId());
             pstmt.setInt(4, user.getId());
 
             return pstmt.executeUpdate() > 0;
@@ -101,10 +102,15 @@ public class UserDAO {
     }
 
     private User mapResultSetToUser(ResultSet rs) throws SQLException {
+        Role role = new Role(
+            rs.getInt("role_id"),
+            rs.getString("name"),
+            rs.getString("description")
+        );
         User user = new User(
             rs.getString("login"),
             rs.getString("password"),
-            rs.getString("role")
+            role
         );
         user.setId(rs.getInt("id"));
         return user;

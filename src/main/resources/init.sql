@@ -1,12 +1,20 @@
 -- Создание таблиц БД centerDPO
 
+-- Таблица ролей
+DROP TABLE IF EXISTS roles CASCADE;
+CREATE TABLE roles (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(20) UNIQUE NOT NULL,
+    description TEXT
+);
+
 -- Таблица пользователей системы
 DROP TABLE IF EXISTS users CASCADE;
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
     login VARCHAR(50) UNIQUE NOT NULL,
     password VARCHAR(64) NOT NULL,
-    role VARCHAR(20) NOT NULL CHECK (role IN ('admin', 'center_admin', 'user', 'guest'))
+    role_id INT REFERENCES roles(id) NOT NULL
 );
 
 -- Таблица программ обучения (создаётся первой из-за foreign keys)
@@ -60,6 +68,28 @@ CREATE TABLE courses (
     program_id INT REFERENCES programs(id)
 );
 
+-- Таблица зачислений студентов на программы
+DROP TABLE IF EXISTS enrollments CASCADE;
+CREATE TABLE enrollments (
+    id SERIAL PRIMARY KEY,
+    student_id INT REFERENCES students(id) NOT NULL,
+    program_id INT REFERENCES programs(id) NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE,
+    status VARCHAR(20) DEFAULT 'обучается' CHECK (status IN ('обучается', 'отчислен', 'закончил'))
+);
+
+-- Таблица назначений преподавателей на курсы
+DROP TABLE IF EXISTS teaching_assignments CASCADE;
+CREATE TABLE teaching_assignments (
+    id SERIAL PRIMARY KEY,
+    teacher_id INT REFERENCES teachers(id) NOT NULL,
+    course_id INT REFERENCES courses(id) NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE,
+    status VARCHAR(20) DEFAULT 'ведёт' CHECK (status IN ('ведёт', 'завершено'))
+);
+
 -- Создание ролей PostgreSQL
 DROP ROLE IF EXISTS student;
 DROP ROLE IF EXISTS admin;
@@ -71,6 +101,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON students TO student;
 GRANT USAGE ON SEQUENCE students_id_seq TO student;
 GRANT SELECT, INSERT, UPDATE, DELETE ON courses TO student;
 GRANT USAGE ON SEQUENCE courses_id_seq TO student;
+GRANT SELECT ON roles TO student;
+GRANT SELECT ON users TO student;
 
 -- Права для роли admin (полный доступ)
 GRANT ALL PRIVILEGES ON students TO admin;
@@ -78,41 +110,57 @@ GRANT ALL PRIVILEGES ON teachers TO admin;
 GRANT ALL PRIVILEGES ON programs TO admin;
 GRANT ALL PRIVILEGES ON courses TO admin;
 GRANT ALL PRIVILEGES ON users TO admin;
+GRANT ALL PRIVILEGES ON roles TO admin;
+GRANT ALL PRIVILEGES ON enrollments TO admin;
+GRANT ALL PRIVILEGES ON teaching_assignments TO admin;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO admin;
 
--- Вставка тестовых данных: программы
+-- Вставка тестовых данных: программы (3 записи для init.sql, остальные в CSV)
 INSERT INTO programs (code, name, description, duration_months) VALUES
     ('09.02.07', 'Информационные системы и программирование', 'Подготовка специалистов по разработке ИС', 36),
     ('09.02.01', 'Компьютерные системы и комплексы', 'Подготовка специалистов по обслуживанию КС', 34),
     ('09.02.06', 'Сетевое и системное администрирование', 'Подготовка администраторов сетей', 36);
 
--- Вставка тестовых данных: преподаватели
+-- Вставка тестовых данных: преподаватели (3 записи для init.sql, остальные в CSV)
 INSERT INTO teachers (last_name, first_name, middle_name, birth_date, gender, phone, email, teacher_id, position) VALUES
-    ('Яицкая', 'Елена', 'Владимировна', '1985-03-10', 'Ж', '+79006667788', 'yaitskaya@edu.ru', 'ПР-001', 'Преподаватель'),
+    ('Соколова', 'Наталья', 'Александровна', '1985-03-10', 'Ж', '+79006667788', 'sokolova@edu.ru', 'ПР-001', 'Преподаватель'),
     ('Кузнецов', 'Олег', 'Игоревич', '1980-06-25', 'М', '+79007778899', 'kuznetsov@edu.ru', 'ПР-002', 'Старший преподаватель'),
-    ('Волкова', 'Татьяна', 'Николаевна', '1975-12-01', 'Ж', '+79008889900', 'volkova@edu.ru', 'ПР-003', 'Доцент'),
-    ('Морозов', 'Сергей', 'Викторович', '1990-04-18', 'М', '+79009990011', 'morozov@edu.ru', 'ПР-004', 'Преподаватель'),
-    ('Новикова', 'Екатерина', 'Андреевна', '1988-08-22', 'Ж', '+79000001122', 'novikova@edu.ru', 'ПР-005', 'Старший преподаватель');
+    ('Волкова', 'Татьяна', 'Николаевна', '1975-12-01', 'Ж', '+79008889900', 'volkova@edu.ru', 'ПР-003', 'Доцент');
 
--- Вставка тестовых данных: студенты
+-- Вставка тестовых данных: студенты (3 записи для init.sql, остальные в CSV)
 INSERT INTO students (last_name, first_name, middle_name, birth_date, gender, phone, email, student_id, "group", program_id) VALUES
     ('Иванов', 'Иван', 'Иванович', '2003-05-15', 'М', '+79001112233', 'ivanov@mail.ru', 'ИВТ-001', 'ИСП-221', 1),
     ('Петрова', 'Мария', 'Сергеевна', '2004-02-20', 'Ж', '+79002223344', 'petrova@mail.ru', 'ИВТ-002', 'ИСП-221', 1),
-    ('Сидоров', 'Алексей', 'Петрович', '2003-11-08', 'М', '+79003334455', 'sidorov@mail.ru', 'ИВТ-003', 'ИСП-222', 1),
-    ('Козлова', 'Анна', 'Дмитриевна', '2004-07-03', 'Ж', '+79004445566', 'kozlova@mail.ru', 'ИВТ-004', 'ИСП-222', 1),
-    ('Смирнов', 'Дмитрий', 'Алексеевич', '2003-09-12', 'М', '+79005556677', 'smirnov@mail.ru', 'ИВТ-005', 'ИСП-221', 1);
+    ('Сидоров', 'Алексей', 'Петрович', '2003-11-08', 'М', '+79003334455', 'sidorov@mail.ru', 'ИВТ-003', 'ИСП-222', 1);
 
--- Вставка тестовых данных: курсы
+-- Вставка тестовых данных: курсы (3 записи для init.sql, остальные в CSV)
 INSERT INTO courses (name, hours, teacher_id, program_id) VALUES
     ('Основы программирования', 72, 1, 1),
     ('Базы данных', 108, 2, 1),
-    ('Веб-разработка', 144, 3, 1),
-    ('Компьютерные сети', 108, 4, 3),
-    ('Системное администрирование', 144, 5, 3);
+    ('Веб-разработка', 144, 3, 1);
+
+-- Вставка тестовых данных: обучение (3 записи для init.sql, остальные в CSV)
+INSERT INTO enrollments (student_id, program_id, start_date, end_date, status) VALUES
+    (1, 1, '2023-09-01', NULL, 'обучается'),
+    (2, 1, '2023-09-01', NULL, 'обучается'),
+    (3, 1, '2023-09-01', NULL, 'обучается');
+
+-- Вставка тестовых данных: преподавание (3 записи для init.sql, остальные в CSV)
+INSERT INTO teaching_assignments (teacher_id, course_id, start_date, end_date, status) VALUES
+    (1, 1, '2023-09-01', NULL, 'ведёт'),
+    (2, 2, '2023-09-01', NULL, 'ведёт'),
+    (3, 3, '2023-09-01', NULL, 'ведёт');
+
+-- Вставка ролей
+INSERT INTO roles (name, description) VALUES
+    ('admin', 'Суперадминистратор системы'),
+    ('center_admin', 'Администратор учебного центра'),
+    ('user', 'Пользователь системы (студент/преподаватель)'),
+    ('guest', 'Гостевой доступ (только просмотр)');
 
 -- Вставка тестовых данных: пользователи системы ( пароли SHA-256 )
-INSERT INTO users (login, password, role) VALUES
-    ('admin', '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918', 'admin'),
-    ('center_admin', 'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3', 'center_admin'),
-    ('user', '04f8996da763b7a969b1028ee3007569eaf3a635486ddab211d512c85b9df8fb', 'user'),
-    ('guest', '84983c60f7daadc1cb8698621f802c0d9f9a3c3c295c810748fb048115c186ec', 'guest');
+INSERT INTO users (login, password, role_id) VALUES
+    ('admin', '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918', 1),
+    ('center_admin', 'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3', 2),
+    ('user', '04f8996da763b7a969b1028ee3007569eaf3a635486ddab211d512c85b9df8fb', 3),
+    ('guest', '84983c60f7daadc1cb8698621f802c0d9f9a3c3c295c810748fb048115c186ec', 4);

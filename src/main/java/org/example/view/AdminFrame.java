@@ -1,6 +1,8 @@
 package org.example.view;
 
+import org.example.dao.RoleDAO;
 import org.example.dao.UserDAO;
+import org.example.model.Role;
 import org.example.model.User;
 import org.example.util.PasswordUtil;
 
@@ -79,7 +81,7 @@ public class AdminFrame extends JFrame {
                 User user = users.get(i);
                 data[i][0] = user.getId();
                 data[i][1] = user.getLogin();
-                data[i][2] = user.getRole();
+                data[i][2] = user.getRole().getName();
             }
 
             usersTable.setModel(new javax.swing.table.DefaultTableModel(data, columnNames));
@@ -108,7 +110,7 @@ public class AdminFrame extends JFrame {
         if (result == JOptionPane.OK_OPTION) {
             String login = loginField.getText().trim();
             String password = new String(passwordField.getPassword());
-            String role = (String) roleCombo.getSelectedItem();
+            String roleName = (String) roleCombo.getSelectedItem();
 
             if (login.isEmpty() || password.isEmpty()) {
                 JOptionPane.showMessageDialog(this, "Заполните все поля!", "Ошибка", JOptionPane.ERROR_MESSAGE);
@@ -116,7 +118,13 @@ public class AdminFrame extends JFrame {
             }
 
             UserDAO userDAO = new UserDAO();
+            RoleDAO roleDAO = new RoleDAO();
             try {
+                Role role = roleDAO.findByName(roleName);
+                if (role == null) {
+                    JOptionPane.showMessageDialog(this, "Роль не найдена!", "Ошибка", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
                 User user = new User(login, PasswordUtil.hashSHA256(password), role);
                 userDAO.insert(user);
                 loadUsers();

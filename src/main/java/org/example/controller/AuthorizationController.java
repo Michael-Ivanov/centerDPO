@@ -31,7 +31,7 @@ public class AuthorizationController {
                 return 0;
             }
 
-            switch (user.getRole()) {
+            switch (user.getRole().getName()) {
                 case "admin":
                     return 1;
                 case "center_admin":
