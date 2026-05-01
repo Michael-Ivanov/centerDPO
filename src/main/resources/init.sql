@@ -78,8 +78,7 @@ GRANT ALL PRIVILEGES ON teachers TO admin;
 GRANT ALL PRIVILEGES ON programs TO admin;
 GRANT ALL PRIVILEGES ON courses TO admin;
 GRANT ALL PRIVILEGES ON users TO admin;
-GRANT ALL PRIVILEGES ON ALL SEQUENCES TO admin;
-GRANT CREATE ON DATABASE centerDPO TO admin;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO admin;
 
 -- Вставка тестовых данных: программы
 INSERT INTO programs (code, name, description, duration_months) VALUES
