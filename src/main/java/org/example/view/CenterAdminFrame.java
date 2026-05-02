@@ -500,10 +500,22 @@ public class CenterAdminFrame extends JFrame {
         int result = JOptionPane.showConfirmDialog(this, p, "Добавить программу", JOptionPane.OK_CANCEL_OPTION);
         if (result == JOptionPane.OK_OPTION) {
             try {
-                Program pr = new Program(code.getText(), name.getText(), description.getText(), Integer.parseInt(duration.getText()));
+                String durationStr = duration.getText().trim();
+                if (durationStr.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Поле 'Длительность' обязательно для заполнения!", "Ошибка валидации", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                int durationVal = Integer.parseInt(durationStr);
+                if (durationVal <= 0) {
+                    JOptionPane.showMessageDialog(this, "Длительность должна быть положительным числом!", "Ошибка валидации", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                Program pr = new Program(code.getText().trim(), name.getText().trim(), description.getText().trim(), durationVal);
                 new ProgramDAO().insert(pr);
                 loadPrograms();
                 JOptionPane.showMessageDialog(this, "Программа добавлена!");
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(this, "В поле 'Длительность' должно быть целое число!", "Ошибка ввода", JOptionPane.ERROR_MESSAGE);
             } catch (Exception e) {
                 showError(e.getMessage());
             }
@@ -533,13 +545,29 @@ public class CenterAdminFrame extends JFrame {
 
             int result = JOptionPane.showConfirmDialog(this, panel, "Редактировать программу", JOptionPane.OK_CANCEL_OPTION);
             if (result == JOptionPane.OK_OPTION) {
-                p.setCode(code.getText());
-                p.setName(name.getText());
-                p.setDescription(description.getText());
-                p.setDuration(Integer.parseInt(duration.getText()));
-                dao.update(p);
-                loadPrograms();
-                JOptionPane.showMessageDialog(this, "Программа обновлена!");
+                try {
+                    String durationStr = duration.getText().trim();
+                    if (durationStr.isEmpty()) {
+                        JOptionPane.showMessageDialog(this, "Поле 'Длительность' обязательно для заполнения!", "Ошибка валидации", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+                    int durationVal = Integer.parseInt(durationStr);
+                    if (durationVal <= 0) {
+                        JOptionPane.showMessageDialog(this, "Длительность должна быть положительным числом!", "Ошибка валидации", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+                    p.setCode(code.getText().trim());
+                    p.setName(name.getText().trim());
+                    p.setDescription(description.getText().trim());
+                    p.setDuration(durationVal);
+                    dao.update(p);
+                    loadPrograms();
+                    JOptionPane.showMessageDialog(this, "Программа обновлена!");
+                } catch (NumberFormatException e) {
+                    JOptionPane.showMessageDialog(this, "В поле 'Длительность' должно быть целое число!", "Ошибка ввода", JOptionPane.ERROR_MESSAGE);
+                } catch (Exception e) {
+                    showError(e.getMessage());
+                }
             }
         } catch (Exception e) {
             showError(e.getMessage());
@@ -617,7 +645,24 @@ public class CenterAdminFrame extends JFrame {
                 int teacherIdx = teacherCombo.getSelectedIndex() - 1;
                 int programIdx = programCombo.getSelectedIndex() - 1;
                 
-                Course c = new Course(name.getText(), null, null, Integer.parseInt(hours.getText()));
+                String hoursStr = hours.getText().trim();
+                if (hoursStr.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Поле 'Часы' обязательно для заполнения!", "Ошибка валидации", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                int hoursVal;
+                try {
+                    hoursVal = Integer.parseInt(hoursStr);
+                    if (hoursVal <= 0) {
+                        JOptionPane.showMessageDialog(this, "Количество часов должно быть положительным числом!", "Ошибка валидации", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+                } catch (NumberFormatException e) {
+                    JOptionPane.showMessageDialog(this, "В поле 'Часы' должно быть целое число!", "Ошибка ввода", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                
+                Course c = new Course(name.getText().trim(), null, null, hoursVal);
                 if (teacherIdx >= 0) {
                     c.setTeacher(teachers.get(teacherIdx));
                 }
@@ -688,8 +733,25 @@ public class CenterAdminFrame extends JFrame {
 
             int result = JOptionPane.showConfirmDialog(this, p, "Редактировать курс", JOptionPane.OK_CANCEL_OPTION);
             if (result == JOptionPane.OK_OPTION) {
-                c.setName(name.getText());
-                c.setHours(Integer.parseInt(hours.getText()));
+                String hoursStr = hours.getText().trim();
+                if (hoursStr.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Поле 'Часы' обязательно для заполнения!", "Ошибка валидации", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                int hoursVal;
+                try {
+                    hoursVal = Integer.parseInt(hoursStr);
+                    if (hoursVal <= 0) {
+                        JOptionPane.showMessageDialog(this, "Количество часов должно быть положительным числом!", "Ошибка валидации", JOptionPane.ERROR_MESSAGE);
+                        return;
+                    }
+                } catch (NumberFormatException e) {
+                    JOptionPane.showMessageDialog(this, "В поле 'Часы' должно быть целое число!", "Ошибка ввода", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                
+                c.setName(name.getText().trim());
+                c.setHours(hoursVal);
                 int teacherIdx = teacherCombo.getSelectedIndex() - 1;
                 int programIdx = programCombo.getSelectedIndex() - 1;
                 c.setTeacher(teacherIdx >= 0 ? teachers.get(teacherIdx) : null);
